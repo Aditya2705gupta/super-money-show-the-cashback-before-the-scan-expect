@@ -1,0 +1,420 @@
+{
+ "data_cut": "2026-12-25",
+ "rules": {
+  "headline_rate": 0.05,
+  "supercard_rate": 0.03,
+  "starter_payments": 5,
+  "starter_low": 2.0,
+  "starter_high": 7.0,
+  "standard_low": 0.1,
+  "standard_high": 1.0,
+  "monthly_cap": 30.0,
+  "min_redeem": 10.0,
+  "expiry_days": 182,
+  "p_boost": 0.1,
+  "p_zero": 0.05,
+  "boost_cap": 25.0
+ },
+ "fix_assumptions": {
+  "reminder_redeem": 0.4,
+  "tiny_reward_drop": 0.05
+ },
+ "summary": {
+  "users": 1000,
+  "payments": 64327,
+  "short_today_pct": 76.3,
+  "short_fix_pct": 4.1
+ },
+ "worlds": {
+  "today": {
+   "users": 1000,
+   "payments": 64327,
+   "short_pct": 76.26,
+   "payments_per_active_month": 12.37,
+   "nov_payers": 520,
+   "nov_retained": 512,
+   "nov_cashback_per_retained": 29.48,
+   "expired_per_1000": 7411.11,
+   "cashback_paid": 142742.2
+  },
+  "fix": {
+   "users": 1000,
+   "payments": 77398,
+   "short_pct": 4.59,
+   "payments_per_active_month": 12.77,
+   "nov_payers": 689,
+   "nov_retained": 680,
+   "nov_cashback_per_retained": 25.69,
+   "expired_per_1000": 4461.41,
+   "cashback_paid": 156027.39
+  }
+ },
+ "agg": [
+  {
+   "segment": "bank_select",
+   "band": "Under \u20b9100",
+   "state": "capped",
+   "payments": 64,
+   "short_today": 64,
+   "short_fix": 0,
+   "told": 218.6,
+   "received": 0.0
+  },
+  {
+   "segment": "bank_select",
+   "band": "Under \u20b9100",
+   "state": "standard",
+   "payments": 699,
+   "short_today": 640,
+   "short_fix": 39,
+   "told": 2206.5,
+   "received": 335.65
+  },
+  {
+   "segment": "bank_select",
+   "band": "Under \u20b9100",
+   "state": "starter",
+   "payments": 74,
+   "short_today": 0,
+   "short_fix": 0,
+   "told": 226.85,
+   "received": 363.8
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b91,000 or more",
+   "state": "capped",
+   "payments": 7,
+   "short_today": 7,
+   "short_fix": 0,
+   "told": 606.2,
+   "received": 0.0
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b91,000 or more",
+   "state": "standard",
+   "payments": 92,
+   "short_today": 92,
+   "short_fix": 3,
+   "told": 6917.4,
+   "received": 194.08
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b91,000 or more",
+   "state": "starter",
+   "payments": 8,
+   "short_today": 8,
+   "short_fix": 0,
+   "told": 686.6,
+   "received": 37.2
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b9100 to \u20b9299",
+   "state": "capped",
+   "payments": 124,
+   "short_today": 124,
+   "short_fix": 0,
+   "told": 1142.8,
+   "received": 0.0
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b9100 to \u20b9299",
+   "state": "standard",
+   "payments": 1223,
+   "short_today": 1147,
+   "short_fix": 61,
+   "told": 11126.2,
+   "received": 1063.53
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b9100 to \u20b9299",
+   "state": "starter",
+   "payments": 168,
+   "short_today": 92,
+   "short_fix": 0,
+   "told": 1553.4,
+   "received": 766.89
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b9300 to \u20b9999",
+   "state": "capped",
+   "payments": 66,
+   "short_today": 66,
+   "short_fix": 0,
+   "told": 1665.45,
+   "received": 0.0
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b9300 to \u20b9999",
+   "state": "standard",
+   "payments": 721,
+   "short_today": 687,
+   "short_fix": 44,
+   "told": 17775.45,
+   "received": 1000.26
+  },
+  {
+   "segment": "bank_select",
+   "band": "\u20b9300 to \u20b9999",
+   "state": "starter",
+   "payments": 65,
+   "short_today": 65,
+   "short_fix": 0,
+   "told": 1695.25,
+   "received": 292.37
+  },
+  {
+   "segment": "supercard",
+   "band": "Under \u20b9100",
+   "state": "supercard",
+   "payments": 2704,
+   "short_today": 0,
+   "short_fix": 0,
+   "told": 5085.3,
+   "received": 5085.3
+  },
+  {
+   "segment": "supercard",
+   "band": "\u20b91,000 or more",
+   "state": "supercard",
+   "payments": 277,
+   "short_today": 0,
+   "short_fix": 0,
+   "told": 12171.69,
+   "received": 12171.69
+  },
+  {
+   "segment": "supercard",
+   "band": "\u20b9100 to \u20b9299",
+   "state": "supercard",
+   "payments": 4770,
+   "short_today": 0,
+   "short_fix": 0,
+   "told": 26014.56,
+   "received": 26014.56
+  },
+  {
+   "segment": "supercard",
+   "band": "\u20b9300 to \u20b9999",
+   "state": "supercard",
+   "payments": 2637,
+   "short_today": 0,
+   "short_fix": 0,
+   "told": 39280.53,
+   "received": 39280.53
+  },
+  {
+   "segment": "voucher_only",
+   "band": "Under \u20b9100",
+   "state": "capped",
+   "payments": 1360,
+   "short_today": 1360,
+   "short_fix": 0,
+   "told": 4223.6,
+   "received": 0.0
+  },
+  {
+   "segment": "voucher_only",
+   "band": "Under \u20b9100",
+   "state": "standard",
+   "payments": 10515,
+   "short_today": 9575,
+   "short_fix": 628,
+   "told": 33147.25,
+   "received": 4881.77
+  },
+  {
+   "segment": "voucher_only",
+   "band": "Under \u20b9100",
+   "state": "starter",
+   "payments": 1057,
+   "short_today": 14,
+   "short_fix": 0,
+   "told": 3269.3,
+   "received": 4693.2
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b91,000 or more",
+   "state": "capped",
+   "payments": 146,
+   "short_today": 146,
+   "short_fix": 0,
+   "told": 10717.4,
+   "received": 0.0
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b91,000 or more",
+   "state": "standard",
+   "payments": 1170,
+   "short_today": 1170,
+   "short_fix": 77,
+   "told": 86849.9,
+   "received": 2257.41
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b91,000 or more",
+   "state": "starter",
+   "payments": 121,
+   "short_today": 121,
+   "short_fix": 0,
+   "told": 9052.5,
+   "received": 531.25
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b9100 to \u20b9299",
+   "state": "capped",
+   "payments": 2426,
+   "short_today": 2426,
+   "short_fix": 0,
+   "told": 22327.6,
+   "received": 0.0
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b9100 to \u20b9299",
+   "state": "standard",
+   "payments": 19033,
+   "short_today": 17883,
+   "short_fix": 1170,
+   "told": 172752.4,
+   "received": 15054.22
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b9100 to \u20b9299",
+   "state": "starter",
+   "payments": 1742,
+   "short_today": 861,
+   "short_fix": 0,
+   "told": 15794.6,
+   "received": 7900.13
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b9300 to \u20b9999",
+   "state": "capped",
+   "payments": 1375,
+   "short_today": 1375,
+   "short_fix": 0,
+   "told": 33925.7,
+   "received": 0.0
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b9300 to \u20b9999",
+   "state": "standard",
+   "payments": 10616,
+   "short_today": 10067,
+   "short_fix": 625,
+   "told": 263004.7,
+   "received": 16075.8
+  },
+  {
+   "segment": "voucher_only",
+   "band": "\u20b9300 to \u20b9999",
+   "state": "starter",
+   "payments": 1067,
+   "short_today": 1067,
+   "short_fix": 0,
+   "told": 26482.55,
+   "received": 4742.56
+  }
+ ],
+ "expiry": {
+  "today": {
+   "voucher_only": {
+    "users": 822,
+    "credited": 56136.34,
+    "expired": 6668.57
+   },
+   "supercard": {
+    "users": 111,
+    "credited": 82552.08,
+    "expired": 558.18
+   },
+   "bank_select": {
+    "users": 67,
+    "credited": 4053.78,
+    "expired": 184.36
+   }
+  },
+  "fix": {
+   "voucher_only": {
+    "users": 822,
+    "credited": 67371.84,
+    "expired": 3751.08
+   },
+   "supercard": {
+    "users": 111,
+    "credited": 83739.51,
+    "expired": 586.35
+   },
+   "bank_select": {
+    "users": 67,
+    "credited": 4916.04,
+    "expired": 123.98
+   }
+  }
+ },
+ "personas": [
+  {
+   "label": "Regular payer, vouchers only",
+   "user_id": 548,
+   "segment": "voucher_only",
+   "route": "voucher",
+   "payments_so_far": 297,
+   "month_cashback": 14.33,
+   "wallet": {
+    "balance": 157.55,
+    "bank": 0.0,
+    "voucher": 157.55,
+    "expiring_30d": 23.23,
+    "next_expiry": "2026-12-31",
+    "last_expiry": "2027-06-25"
+   }
+  },
+  {
+   "label": "New customer, first payments",
+   "user_id": 212,
+   "segment": "voucher_only",
+   "route": "voucher",
+   "payments_so_far": 3,
+   "month_cashback": 0,
+   "wallet": {
+    "balance": 16.08,
+    "bank": 0.0,
+    "voucher": 16.08,
+    "expiring_30d": 0,
+    "next_expiry": null,
+    "last_expiry": "2027-05-27"
+   }
+  },
+  {
+   "label": "superCard holder",
+   "user_id": 553,
+   "segment": "supercard",
+   "route": "bank",
+   "payments_so_far": 319,
+   "month_cashback": 242.28,
+   "wallet": {
+    "balance": 409.23,
+    "bank": 409.23,
+    "voucher": 0.0,
+    "expiring_30d": 0,
+    "next_expiry": null,
+    "last_expiry": "2027-06-25"
+   }
+  }
+ ]
+}

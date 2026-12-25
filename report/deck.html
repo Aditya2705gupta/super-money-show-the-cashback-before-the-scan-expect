@@ -2,42 +2,257 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Show the cashback before the scan: expected reward, redemption route and expiry on one screen</title>
+  <title>Fewer cashback surprises at super.money</title>
   <style>
     /* Product deck: 16:9 landscape slides, one point per slide. check.sh prints it to report/report.pdf. */
     @page { size: 13.333in 7.5in; margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: #1c1e21; }
-    section { width: 13.333in; height: 7.5in; padding: 0.7in 0.8in; page-break-after: always; overflow: hidden;
-              display: flex; flex-direction: column; gap: 0.25in; }
+    :root { --ink: #0a1317; --ink2: #445564; --line: #dfe4ea; --accent: #4f43e8; --soft: #ebe9fd; --pos: #0d7a24; --neg: #b3112e; --grey: #a4b0bc; --page: #f1f4f7; }
+    body { margin: 0; font: 20px/1.4 Helvetica, Arial, sans-serif; color: var(--ink); }
+    section { width: 13.333in; height: 7.5in; padding: 0.6in 0.8in; page-break-after: always; overflow: hidden; display: flex; flex-direction: column; gap: 0.22in; }
     section:last-child { page-break-after: auto; }
-    h1 { font-size: 40px; margin: 0; line-height: 1.15; }
-    h2 { font-size: 30px; margin: 0; line-height: 1.2; }   /* the slide's point, as a full sentence */
-    .sub { color: #65676b; font-size: 18px; }
-    .cols { display: flex; gap: 0.5in; flex: 1; min-height: 0; }
+    h1 { font-size: 44px; margin: 0; line-height: 1.12; font-weight: 600; max-width: 10in; }
+    h2 { font-size: 31px; margin: 0; line-height: 1.2; font-weight: 600; max-width: 11.4in; }
+    .sub { color: var(--ink2); font-size: 18px; margin: 0; }
+    .cols { display: flex; gap: 0.45in; flex: 1; min-height: 0; align-items: flex-start; }
     .cols > * { flex: 1; min-width: 0; }
-    img { max-width: 100%; max-height: 4.6in; object-fit: contain; border: 1px solid #e4e6eb; border-radius: 8px; }
-    blockquote { margin: 0; padding-left: 16px; border-left: 3px solid #0866ff; color: #444; }
-    table { border-collapse: collapse; font-size: 17px; }
-    th, td { border-bottom: 1px solid #e4e6eb; padding: 6px 12px; text-align: left; }
-    footer { margin-top: auto; font-size: 13px; color: #65676b; }
+    img { max-width: 100%; max-height: 4.7in; object-fit: contain; border: 1px solid var(--line); border-radius: 10px; display: block; }
+    figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    figcaption { font-size: 14px; color: var(--ink2); text-align: center; line-height: 1.3; }
+    figcaption b { color: var(--neg); }
+    blockquote { margin: 0; padding: 4px 0 4px 18px; border-left: 3px solid var(--accent); font-size: 21px; }
+    blockquote cite { display: block; font-size: 14px; color: var(--ink2); font-style: normal; margin-top: 6px; }
+    table { border-collapse: collapse; font-size: 17px; width: 100%; }
+    th, td { border-bottom: 1px solid var(--line); padding: 8px 12px; text-align: left; }
+    th { font-size: 14px; color: var(--ink2); font-weight: 600; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    footer { margin-top: auto; font-size: 13px; color: var(--ink2); }
+    .big { font-size: 96px; line-height: 1; font-weight: 600; color: var(--accent); letter-spacing: -.02em; }
+    .kpi { display: flex; gap: 0.5in; align-items: flex-end; }
+    .kpi div { display: flex; flex-direction: column; gap: 6px; }
+    .kpi span { font-size: 17px; color: var(--ink2); max-width: 3.4in; }
+    .chain { display: flex; flex-direction: column; gap: 10px; }
+    .chain div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; font-size: 18px; }
+    .chain div small { display: block; color: var(--ink2); font-size: 13px; margin-top: 2px; }
+    .chain div.root { border-color: var(--accent); background: var(--soft); font-weight: 600; }
+    .bars { display: grid; gap: 18px; }
+    .brow { display: grid; grid-template-columns: 2.4in 1fr; gap: 6px 16px; align-items: center; font-size: 17px; }
+    .bar { height: 18px; background: #e8ecf0; border-radius: 9px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 9px; }
+    .lab { grid-column: 2; font-size: 14px; color: var(--ink2); }
+    .key { display: flex; gap: 24px; font-size: 14px; color: var(--ink2); }
+    .key i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    /* phone mocks for the fix (drawn, not screenshots: the fix doesn't exist in the app yet) */
+    .phones { display: flex; gap: 0.35in; justify-content: center; }
+    .ph { width: 2.75in; height: 5.1in; border: 6px solid #0d0d0f; border-radius: 26px; background: #f2f3f7; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #14142b; }
+    .ph .bar-t { font-weight: 800; color: #5145ea; font-size: 14px; }
+    .ph .c { background: #fff; border-radius: 12px; padding: 10px; }
+    .ph .amt { font-size: 28px; font-weight: 800; text-align: center; }
+    .ph .cb { border: 1.5px solid #5145ea; background: #f6f5ff; border-radius: 12px; padding: 9px; }
+    .ph .cb b { font-size: 13px; display: block; }
+    .ph .m { color: #5e6070; font-size: 11px; }
+    .ph .lnk { color: #5145ea; font-weight: 700; text-decoration: underline; font-size: 11px; }
+    .ph .btn { margin-top: auto; background: #5145ea; color: #fff; border-radius: 12px; padding: 10px; text-align: center; font-weight: 700; }
+    .ph .chip { display: inline-block; background: #c3f07a; color: #1d2a05; font-weight: 700; border-radius: 8px; padding: 5px 8px; }
+    .ph .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #e6e7ef; }
+    .ph .row:last-child { border-bottom: 0; }
+    .ph .tag { display: inline-block; background: #e3f5e9; color: #157a3a; font-weight: 700; border-radius: 6px; padding: 2px 6px; font-size: 11px; }
+    .ph .tot { background: #5145ea; color: #fff; border-radius: 14px; padding: 12px; }
+    .ph .tot b { font-size: 22px; display: block; }
+    .cap { font-size: 15px; font-weight: 600; text-align: center; margin-top: 6px; }
+    .cap small { display: block; font-weight: 400; color: var(--ink2); font-size: 13px; }
+    ul.tight { margin: 0; padding-left: 22px; } ul.tight li { margin-bottom: 8px; }
+    .note { font-size: 14px; color: var(--ink2); }
   </style>
 </head>
 <body>
-  <!-- 10–12 slides. Headline = the point. Few words, one real screen or one chart per slide. -->
   <section>
-    <h1>Show the cashback before the scan: expected reward, redemption route and expiry on one screen</h1>
-    <p class="sub">An independent product case study on super.money by Aditya Gupta, NSUT.</p>
-    <footer>Not affiliated with or endorsed by super.money.</footer>
+    <h1>Fewer cashback surprises at super.money: show the expected reward, where it goes and when it expires before the UPI PIN</h1>
+    <p class="sub">An independent product case study by Aditya Gupta, B.Tech, NSUT. December 2026.</p>
+    <div class="kpi" style="margin-top:0.4in">
+      <div><b class="big">76.3% → 4.1%</b><span>merchant payments that got less than half the cashback the customer was told to expect (synthetic sample of 64,327 payments)</span></div>
+    </div>
+    <footer>Not affiliated with or endorsed by super.money. Payments are synthetic, built from public reward rules, app screens and Play reviews. Rates marked as assumptions are mine.</footer>
   </section>
-  <section><h2>REPLACE: the problem, in one sentence</h2></section>
-  <section><h2>REPLACE: who feels it</h2><!-- 2–3 real review quotes from RESEARCH.md, with sources --></section>
-  <section><h2>REPLACE: where it happens in the journey</h2><!-- real screens from report/screens/ --></section>
-  <section><h2>REPLACE: the root cause</h2><!-- the why chain, with evidence --></section>
-  <section><h2>REPLACE: the fix</h2><!-- one feature to add, change or remove; before and after --></section>
-  <section><h2>REPLACE: try the prototype</h2><!-- screenshot + live link --></section>
-  <section><h2>REPLACE: how we know it worked</h2><!-- success metric, guardrail, A/B plan, sizing from the code --></section>
-  <section><h2>REPLACE: risks and trade-offs</h2></section>
-  <section><h2>REPLACE: what I'd do next</h2><!-- and how I used AI, and how I checked it --></section>
+
+  <section>
+    <h2>Customers find out their cashback after the PIN, and it is usually far below "up to 5%"</h2>
+    <div class="cols">
+      <div class="kpi" style="flex-direction:column;align-items:flex-start;gap:0.3in">
+        <div><b class="big">₹19</b><span>what "up to 5%" reads as on a ₹380 payment</span></div>
+        <div><b class="big" style="color:var(--neg)">₹0.75</b><span>what a customer got on exactly that payment (Play review, 12 Dec 2026)</span></div>
+      </div>
+      <div>
+        <p style="margin:0 0 12px">In my simulation of the public rules, <b>76.3%</b> of merchant payments get less than half of what the customer was told before paying.</p>
+        <p style="margin:0" class="note">Rules used: first 5 payments ₹2 to ₹7, then mostly ₹0.10 to ₹1 (Play review, 30 Nov 2026); superCard flat 3% (Play listing); ₹10 minimum and 6-month expiry (app Rewards screens); bank redemption only for superCard holders and select customers (cashback guide, 20 Dec 2026). Monthly cap, group shares and boost rate are my assumptions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The people hit are everyday UPI payers who came for real cashback and now feel the promise changed after paying</h2>
+    <p class="sub">super.money says nearly 72% of its users are under 30 and open the app 40 to 50 times a month (company release, Feb 2026).</p>
+    <div class="cols" style="flex-direction:column;gap:0.25in">
+      <blockquote>"Advertises 5% cashback, but on my Rs 380 transaction I received only Rs 0.75 instead of Rs 19."<cite>Google Play review, 12 Dec 2026 (StoreTally mirror)</cite></blockquote>
+      <blockquote>"For the first 5 payments, you get Rs 2-Rs 7, after which it drops to just Rs 0.10 per transaction. With a minimum withdrawal limit of Rs 20, reaching that amount at Rs 0.10 per payment will take forever!"<cite>Google Play review, 30 Nov 2026 (StoreTally mirror)</cite></blockquote>
+      <blockquote>"Now, bank withdrawals are no longer available, and cashback can only be converted into coupons... unused cashback also expires."<cite>Google Play review, 7 Dec 2026</cite></blockquote>
+    </div>
+  </section>
+
+  <section>
+    <h2>Every screen before the payment says "up to 5%", and none says what this payment will earn</h2>
+    <div class="cols" style="gap:0.3in">
+      <figure><img src="screens/02_home.png" alt="super.money home with Get up to 5% cashback"><figcaption>1. Home: "Get up to 5% cashback!"</figcaption></figure>
+      <figure><img src="screens/03_scan_cashback_info.png" alt="Cashback info sheet"><figcaption>2. Info sheet: "directly in your bank account". <b>No typical amount, cap or expiry</b></figcaption></figure>
+      <figure><img src="screens/05_scan_camera.png" alt="QR scanner"><figcaption>3. Scanner, the last screen before money moves. <b>Nothing about the reward</b></figcaption></figure>
+      <figure><img src="screens/11_rewards_faq_expiry.png" alt="Rewards FAQ on expiry"><figcaption>4. After paying, in an FAQ: a wallet, <b>6-month expiry</b></figcaption></figure>
+    </div>
+    <p class="note" style="margin:0">From my walk through the app on 27 Dec 2026 (a new account, browse only). Even on the bill screen, where the exact amount is on screen, no ₹ reward is shown.</p>
+  </section>
+
+  <section>
+    <h2>Root cause: the reward is decided after the payment, so the app has nothing to show before it except the ceiling</h2>
+    <div class="cols">
+      <div class="chain">
+        <div>Customer expects ₹19 and gets ₹0.75<small>Play review, 12 Dec 2026</small></div>
+        <div>Why? The only number before the PIN is "up to 5%"<small>Home and scanner screens (02, 05)</small></div>
+        <div>Why? The rate is "dynamically determined by our system at the time of your payment"<small>Help bot answer (30)</small></div>
+        <div>Why? Route, ₹10 minimum, expiry and a "Fair Usage" cap live in Rewards and the help bot<small>Rewards, FAQ and limits screens (09, 11, 31)</small></div>
+        <div class="root">So the customer learns the amount, the route and the expiry only after paying, when a low number feels like a broken promise</div>
+      </div>
+      <figure><img src="screens/30_help_less_cashback_answer.png" alt="Help bot answer: dynamically determined" style="max-height:4.9in"><figcaption>The help bot's first cashback question is "why did I receive less?"</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>The fix: one line before the PIN, the same numbers on the receipt and in the wallet</h2>
+    <div class="phones">
+      <div>
+        <div class="ph">
+          <div class="bar-t">super.money <span style="color:#14142b">Pay</span></div>
+          <div class="c"><b>Corner Chai Stall</b><div class="m">Merchant UPI</div><div class="amt">₹380</div></div>
+          <div class="c"><span class="chip">Get up to 5% cashback</span></div>
+          <div class="btn">Pay ₹380</div>
+        </div>
+        <p class="cap">Today<small>Only the ceiling</small></p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="bar-t">super.money <span style="color:#14142b">Pay</span></div>
+          <div class="c"><b>Corner Chai Stall</b><div class="m">Merchant UPI</div><div class="amt">₹380</div></div>
+          <div class="cb"><b>You will get about ₹0.10 to ₹1.00 cashback on this payment</b><span class="m">Redeemable as gift vouchers, not to bank. Expires 6 months after it lands.</span><br><span class="lnk">Why this amount</span></div>
+          <div class="btn">Pay ₹380</div>
+        </div>
+        <p class="cap">Confirm screen<small>Amount, route and expiry, basis in one tap</small></p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="bar-t">super.money <span style="color:#14142b">Payment successful</span></div>
+          <div class="c"><b>Paid ₹380</b></div>
+          <div class="c"><span class="tag">As shown</span>
+            <div class="row"><span class="m">Expected</span><b>₹0.10 to ₹1.00</b></div>
+            <div class="row"><span class="m">Received</span><b>₹0.75</b></div>
+            <span class="m">If they differ, it says why in one line.</span></div>
+          <div class="btn">View cashback wallet</div>
+        </div>
+        <p class="cap">Receipt<small>Expected against received</small></p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="bar-t">super.money <span style="color:#14142b">Rewards</span></div>
+          <div class="tot">Cashback balance<b>₹157.55</b></div>
+          <div class="c">
+            <div class="row"><span>Redeemable to bank</span><b>₹0.00</b></div>
+            <div class="row"><span>Voucher only</span><b>₹157.55</b></div>
+            <div class="row"><span>Expiring in 30 days</span><b>₹23.23</b></div>
+            <span class="m">First on 31 Dec 2026</span></div>
+          <div class="btn">Redeem as vouchers</div>
+        </div>
+        <p class="cap">Wallet<small>Split by route, each with its date</small></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Shown the expected range first, almost every payment lands where the customer was told</h2>
+    <div class="key"><span><i style="background:var(--grey)"></i>Today: told "up to 5%" (or 3% on superCard)</span><span><i style="background:var(--pos)"></i>With the expected range shown first</span></div>
+    <div class="bars">
+      <div class="brow"><span>First 5 payments</span><div class="bar"><i style="width:51.8%;background:var(--grey)"></i></div><span></span><div class="bar"><i style="width:0.5%;background:var(--pos)"></i></div><span class="lab">4,302 payments: 51.8% short today, 0.0% with the screen</span></div>
+      <div class="brow"><span>After the first 5</span><div class="bar"><i style="width:93.6%;background:var(--grey)"></i></div><span></span><div class="bar"><i style="width:6.0%;background:var(--pos)"></i></div><span class="lab">44,069 payments: 93.6% short today, 6.0% with the screen (payments that got ₹0, which no screen can predict)</span></div>
+      <div class="brow"><span>Monthly limit hit</span><div class="bar"><i style="width:100%;background:var(--grey)"></i></div><span></span><div class="bar"><i style="width:0.5%;background:var(--pos)"></i></div><span class="lab">5,568 payments: 100% short today, 0.0% with the screen (it says ₹0 up front)</span></div>
+      <div class="brow"><span>superCard 3%</span><div class="bar"><i style="width:0.5%;background:var(--grey)"></i></div><span></span><div class="bar"><i style="width:0.5%;background:var(--pos)"></i></div><span class="lab">10,388 payments: 0% short either way, the card already states its rate</span></div>
+    </div>
+    <p class="note" style="margin:0">Short: received under half of what was told today, or under the low end of the range the screen shows. Query <code>shortfall_by_state</code>, synthetic data. Cashback expiring unused: ₹7,411 per 1,000 customers today, ₹4,461 with the wallet split and a 30-day reminder (cashback.py; 40% weekly redemption after a reminder is my assumption).</p>
+  </section>
+
+  <section>
+    <h2>Judge it on whether rewards match what was shown, and stop if payments fall</h2>
+    <div class="cols">
+      <div>
+        <table>
+          <tr><th>Metric</th><th>Definition</th></tr>
+          <tr><td><b>Success</b></td><td>Reward-expectation match rate: payments where the cashback is at or above the low end of the range shown</td></tr>
+          <tr><td><b>Success</b></td><td>30-day repeat merchant payment rate among customers shown the screen</td></tr>
+          <tr><td><b>Guardrail</b></td><td>Merchant payments per active customer a week: the screen must not cut them more than 2%</td></tr>
+          <tr><td><b>Guardrail</b></td><td>Help-bot chats on "why less cashback"; they should fall, not rise</td></tr>
+        </table>
+      </div>
+      <div>
+        <table>
+          <tr><th>A/B plan</th><th></th></tr>
+          <tr><td>Variant</td><td>Confirm-screen line, receipt comparison, wallet split</td></tr>
+          <tr><td>Split</td><td>50/50 by customer, voucher-only customers first (most of the gap)</td></tr>
+          <tr><td>Duration</td><td>4 weeks, so two weekly-redemption cycles and one month-end cap reset are covered</td></tr>
+          <tr><td>Ship if</td><td>Match rate 90% or more, repeat rate not lower, payments per customer down 2% or less</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>If surprises push people away, honesty keeps more payers, at a lower cost per retained payer</h2>
+    <table style="max-width:10.5in">
+      <tr><th>Simulated, 1,000 customers, same seed</th><th class="n">Today</th><th class="n">With the fix</th><th class="n">Change</th></tr>
+      <tr><td>Payments per active customer a month (Feb to Nov)</td><td class="n">12.37</td><td class="n">12.77</td><td class="n">+3.2%</td></tr>
+      <tr><td>Customers paying in November, also paid in October</td><td class="n">512</td><td class="n">680</td><td class="n">+32.8%</td></tr>
+      <tr><td>November cashback per retained payer</td><td class="n">₹29.48</td><td class="n">₹25.69</td><td class="n">−12.9%</td></tr>
+      <tr><td>Cashback paid, Jan to 25 Dec</td><td class="n">₹1,42,742</td><td class="n">₹1,56,027</td><td class="n">+9.3%</td></tr>
+      <tr><td>Expired unused per 1,000 customers</td><td class="n">₹7,411</td><td class="n">₹4,461</td><td class="n">−39.8%</td></tr>
+    </table>
+    <p class="note" style="margin:0">These rest on assumptions, not data: each short payment among the last 5 adds to the daily chance a customer stops (0.2% base, up to 0.5%); the screen loses 5% of payments when it shows under ₹1; reminded customers redeem 40% a week. The A/B test replaces them with measured numbers. The query <code>repeat_after_early_surprise</code> shows the same pattern in the sample: customers with half or more of their first 10 payments short make 12.1 payments a month later, against 13.8.</p>
+  </section>
+
+  <section>
+    <h2>Risks and trade-offs: an honest ₹0.10 will lose some payments today</h2>
+    <div class="cols">
+      <ul class="tight">
+        <li><b>Fewer payments when the reward is tiny.</b> I assume 5% of those payments go elsewhere. That is the price; the reviews are the cost of hiding it.</li>
+        <li><b>The range can still be wrong.</b> About 6% of later payments get ₹0 from a rule the screen can't see. The receipt says so in one line instead of leaving the customer to guess.</li>
+        <li><b>Total cashback cost goes up</b> (+9.3% in the simulation) because more customers stay and redeem before expiry. Cost per retained payer goes down.</li>
+      </ul>
+      <ul class="tight">
+        <li><b>Redemption rules change often.</b> The line must read from the live rule table, not from copy, or it becomes a new source of mismatch.</li>
+        <li><b>Legal copy.</b> "About ₹X" must be worded as an estimate, with the basis one tap away.</li>
+        <li><b>Not a rewards redesign.</b> It doesn't restore the old cashback; it stops the surprise.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Next: test it with voucher-only customers, then add a help answer built from the customer's own rules</h2>
+    <div class="cols">
+      <ul class="tight">
+        <li>Run the A/B test with voucher-only customers, where 93.6% of later payments fall short today.</li>
+        <li>Swap my assumed churn and take-up rates for measured ones, and re-run <code>cashback.py</code>.</li>
+        <li>A short explainer for "why did I get less" and "how do I withdraw to bank" that answers only from the customer's own reward rules and approved help content, and hands over to support otherwise.</li>
+        <li>The same screen works for other cashback-led UPI apps: the rules table and copy are the only parts to swap.</li>
+      </ul>
+      <div>
+        <p style="margin:0 0 8px"><b>How I used AI and how I checked it</b></p>
+        <p class="note" style="margin:0">Claude wrote the first drafts of the generator, SQL, prototype and this deck. I checked every rule against the review quotes and app screens, re-ran the SQL against the Python numbers (November cashback per retained payer is ₹29.48 in both), and corrected one thing: the first runs assumed surprises drive people away so strongly that 78% of customers left within the year, and December payers nearly doubled with the fix. I cut the added daily churn from 1.0% to 0.3% and say plainly that the retention numbers rest on it.</p>
+      </div>
+    </div>
+    <footer>Prototype, SQL and data: see the README. Every number here comes from generate_dataset.py, sql/queries.sql or cashback.py.</footer>
+  </section>
 </body>
 </html>

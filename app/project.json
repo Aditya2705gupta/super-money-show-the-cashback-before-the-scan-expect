@@ -1,0 +1,32 @@
+{
+  "track": "product",
+  "teardown": "phone",
+  "dataSource": {
+    "kind": "synthetic",
+    "urls": [
+      "https://play.google.com/store/apps/details?id=money.super.payments&hl=en_AU",
+      "https://storetally.com/android/money.super.payments",
+      "https://www.talktimeloot.com/2026/11/best-upi-cashback-apps-india.html"
+    ],
+    "why": "super.money's payment and reward data is not public. Payments are simulated from the public reward rules (first 5 payments Rs 2-7 then about Rs 0.10, up to 5%, superCard 3%, Rs 10 minimum, 6-month expiry, bank route for select users) and labelled synthetic."
+  },
+  "title": "Fewer cashback surprises: show the expected reward, where it goes and when it expires before the UPI PIN",
+  "summary": "super.money customers see \"up to 5% cashback\" and learn the real amount, the voucher-only route and the expiry only after paying. I built a confirm screen, receipt and wallet that show them first, and simulated 64,327 synthetic payments: those short of what the customer was told fall from 76.3% to 4.1%.",
+  "pitch": "I mocked one line on super.money's confirm screen, \"about ₹0.10 to ₹1 cashback, vouchers only, expires in 6 months\", and simulated it: payments short of what customers expected drop from 76.3% to 4.1%.",
+  "headlineMetric": "Payments short of what the customer was told: 76.3% → 4.1% (synthetic)",
+  "skills": [
+    "SQL",
+    "Python",
+    "Product thinking",
+    "Customer empathy",
+    "AI prototyping",
+    "Business analysis",
+    "A/B test design"
+  ],
+  "intro": {
+    "problem": "super.money shows \"up to 5% cashback\" before you pay, and the real amount (often ₹0.10 to ₹1), the voucher-only route and the 6-month expiry only afterwards.",
+    "evidence": "December 2026 Play reviews: \"on my Rs 380 transaction I received only Rs 0.75 instead of Rs 19\", and bank withdrawals replaced by coupons that expire.",
+    "solution": "The confirm screen says \"You will get about ₹X cashback\" with its basis, the receipt shows expected against received, and the wallet splits bank, voucher and expiring cashback.",
+    "tryFirst": "Tap \"Tap to scan\" in the phone, then \"Why this amount\"."
+  }
+}

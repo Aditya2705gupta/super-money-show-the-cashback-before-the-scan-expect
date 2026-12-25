@@ -1,33 +1,250 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Show the cashback before the scan: expected reward, redemption route and expiry on one screen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    /* Design: the master template (automation/components/templates/design), Astryx core tokens. Light by default.
+       super.money violet is the one accent. The phone keeps the app's own look: violet cards, bold rounded type,
+       a lime chip, white tiles on a pale grey page. */
+    :root {
+      --font: "Figtree", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --bg: #f1f4f7; --surface: #fff; --surface-2: #e9eef2; --line: rgba(5, 54, 89, .1); --line-strong: #ccd3db;
+      --text: #0a1317; --text-2: #445564; --text-3: #5f6f7d;
+      --accent: #4f43e8; --accent-ink: #fff; --accent-soft: #ebe9fd;
+      --pos: #0d7a24; --pos-soft: #dff2e3; --warn: #753f07; --warn-soft: #fbf0d0; --neg: #b3112e; --neg-soft: #fde7eb;
+      --today: #a4b0bc; --gain: #0d8626; --track: #e1e6eb; --focus: #0064e0;
+      --stage: #0a1317; --on-stage: #fff; --on-stage-2: rgba(255, 255, 255, .64); --stage-line: rgba(255, 255, 255, .14); --stage-accent: #a9a2ff;
+      --shadow-low: 0 1px 1px rgba(0, 0, 0, .1), 0 2px 8px rgba(0, 0, 0, .1);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .1), 0 2px 12px rgba(0, 0, 0, .1);
+      --shadow-device: 0 12px 24px rgba(0, 0, 0, .2), 0 40px 80px rgba(0, 0, 0, .35);
+      --r-inner: 8px; --r-el: 12px; --r-con: 16px;
+      --panel: var(--surface);
+    }
+    [data-theme="dark"] {
+      --bg: #111112; --surface: #1f1f22; --surface-2: #28292c; --line: rgba(242, 244, 246, .1); --line-strong: #494d53;
+      --text: #dfe2e5; --text-2: #b0b5bb; --text-3: #8f959d;
+      --accent: #8f86ff; --accent-ink: #0a1317; --accent-soft: #25213f;
+      --pos: #5cc08f; --pos-soft: #16291e; --warn: #f2c00b; --warn-soft: #2e2711; --neg: #ff8a93; --neg-soft: #3a1d20;
+      --today: #6f747c; --gain: #3fae6a; --track: #2c2e33; --focus: #3e9efb;
+      --stage: #000; --shadow-low: 0 1px 1px rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .2);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .2), 0 2px 12px rgba(0, 0, 0, .2);
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/20px var(--font); }
+    button, select, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .num, td.n, th.n { font-variant-numeric: tabular-nums; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+    .ico { width: 18px; height: 18px; flex: none; }
+
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+    .mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: #fff; display: grid; place-items: center; flex: none; }
+    .topbar h1 { font-size: 17px; line-height: 24px; font-weight: 700; margin: 0; }
+    .topbar .sub { color: var(--text-2); font-size: 12px; padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .topbar .actions { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 500; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+    .btn:hover { background: var(--surface-2); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-accent:hover { background: var(--accent); filter: brightness(1.06); }
+    .linkbtn { background: none; border: 0; padding: 0; color: var(--text-2); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font-size: 13px; }
+
+    .switch { position: relative; width: 32px; height: 18px; border-radius: 9px; border: 0; padding: 0; background: var(--track); cursor: pointer; flex: none; }
+    .switch .knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform .175s cubic-bezier(.24, 1, .4, 1); }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"] .knob { transform: translateX(14px); }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+
+    .stage { background: var(--stage); color: var(--on-stage); }
+    .stage .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 660px); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 4px 12px; border: 1px solid var(--stage-line); border-radius: 99px; font-size: 12px; color: var(--on-stage-2); }
+    .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--stage-accent); }
+    .headline { font-size: 42px; line-height: 50px; font-weight: 400; letter-spacing: -.02em; margin: 0 0 24px; max-width: 580px; }
+    .stat { display: flex; align-items: center; gap: 14px; margin: 0; }
+    .stat b { font-size: 42px; line-height: 52px; font-weight: 600; letter-spacing: -.02em; color: var(--stage-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .stat span { font-size: 14px; color: var(--on-stage); font-weight: 500; }
+    .stat small { display: block; font-size: 12px; color: var(--on-stage-2); font-weight: 400; }
+
+    .story { background: var(--surface); color: var(--text); border-radius: var(--r-con); box-shadow: var(--shadow-med); padding: 20px 24px; display: grid; gap: 16px; }
+    .flow-row { display: grid; grid-template-columns: 56px 1fr; gap: 8px; align-items: start; }
+    .flow-row + .flow-row { border-top: 1px solid var(--line); padding-top: 16px; }
+    .flow-label { font-size: 12px; font-weight: 700; color: var(--text-2); padding-top: 4px; }
+    .flow-label.fix { color: var(--pos); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 12px; }
+    .flow li { position: relative; padding: 30px 12px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; flex: 1 1 0; min-width: 88px; max-width: 150px; }
+    .flow li::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); z-index: 1; }
+    .flow li::after { content: ""; position: absolute; top: 11px; left: 30px; right: 6px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+    .flow li:last-child::after { display: none; }
+    .flow li.bad { color: var(--neg); } .flow li.bad::before { border-color: var(--neg); background: var(--neg-soft); }
+    .flow li.bad::after { background: var(--neg); opacity: .5; }
+    .flow li.new { font-weight: 700; } .flow li.new::before { background: var(--text); border-color: var(--text); }
+    .flow li.good { color: var(--pos); font-weight: 700; } .flow li.good::before { background: var(--pos); border-color: var(--pos); }
+    .flow-note { margin: 0 0 0 64px; font-size: 12px; color: var(--text-2); }
+
+    .switchbar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 32px 0 24px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; }
+    .viewswitch .side { color: var(--text-2); cursor: pointer; }
+    .viewswitch .side.on { color: var(--text); font-weight: 700; }
+    .live { margin: 0; font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+    .live b { color: var(--text); font-weight: 500; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gain); box-shadow: 0 0 0 4px var(--pos-soft); }
+    .side-tag { font-size: 11px; font-weight: 600; color: var(--text-2); background: var(--surface-2); border-radius: 6px; padding: 2px 8px; }
+
+    .cust { display: grid; grid-template-columns: 376px minmax(0, 440px); gap: 56px; align-items: start; padding-bottom: 56px; }
+    .cust .phone { order: -1; box-shadow: var(--shadow-device); }
+    .scenario { padding-top: 8px; display: grid; gap: 16px; }
+    .field { margin: 0; }
+    .lbl { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 6px; font-weight: 700; }
+    .seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 2px; gap: 2px; flex-wrap: wrap; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 7px; color: var(--text-2); }
+    .seg input:checked + label { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 0 0 1px rgba(0, 0, 0, .05); }
+    .seg input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: 1px; }
+    select, .amt { border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--r-inner); height: 36px; padding: 0 10px; font-size: 14px; max-width: 100%; }
+    .amt { width: 140px; font-variant-numeric: tabular-nums; }
+    .facts { display: grid; grid-template-columns: 130px 1fr; margin: 0; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); padding: 4px 16px; }
+    .facts dt, .facts dd { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .facts dt:last-of-type, .facts dd:last-of-type { border-bottom: 0; }
+    .facts dt { color: var(--text-2); font-size: 12px; }
+    .howto { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-el); box-shadow: var(--shadow-low); padding: 14px 16px 14px 64px; font-size: 15px; font-weight: 500; position: relative; min-height: 64px; }
+    .howto::before { content: ""; position: absolute; left: 16px; top: 14px; width: 36px; height: 36px; border-radius: 9px; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='2' width='14' height='20' rx='2'/%3E%3Cpath d='M12 18h.01'/%3E%3C/svg%3E") center no-repeat; }
+    .howto b { display: block; font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+
+    /* Phone: super.money's own light look */
+    .phone { --p-bg: #f2f3f7; --p-card: #fff; --p-text: #14142b; --p-text2: #5e6070; --p-line: #e6e7ef; --p-violet: #5145ea; --p-violet-2: #6a60f2; --p-lime: #c3f07a; --p-green: #157a3a; --p-green-bg: #e3f5e9; --p-amber: #7a4c00; --p-amber-bg: #fdf1d8; --p-red: #b3112e; --p-red-bg: #fde7eb;
+      position: relative; width: 360px; height: 720px; border: 8px solid #0d0d0f; border-radius: 36px; background: var(--p-bg); color: var(--p-text); overflow: hidden; display: flex; flex-direction: column; }
+    .ph-status { display: flex; justify-content: space-between; padding: 8px 20px 4px; font-size: 12px; font-weight: 700; background: #fff; }
+    .ph-bar { display: flex; align-items: center; gap: 10px; padding: 8px 16px 10px; background: #fff; border-bottom: 1px solid var(--p-line); }
+    .wordmark { font-weight: 800; font-size: 17px; letter-spacing: -.02em; color: var(--p-violet); }
+    .ph-title { font-size: 15px; font-weight: 700; }
+    .ph-bar .linkbtn { margin-left: auto; color: var(--p-text2); }
+    .screen { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .ph-nav { display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border-top: 1px solid var(--p-line); padding: 8px 0 10px; font-size: 11px; color: var(--p-text2); text-align: center; }
+    .ph-nav .on { color: var(--p-violet); font-weight: 700; }
+    .card { background: var(--p-card); border-radius: 16px; padding: 14px; }
+    .vcard { background: var(--p-violet); color: #fff; border-radius: 20px; padding: 18px 16px; display: grid; gap: 12px; justify-items: center; text-align: center; }
+    .scanbtn { width: 132px; height: 132px; border-radius: 16px; border: 3px solid var(--p-lime); background: var(--p-violet-2); color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; display: grid; place-items: center; gap: 4px; }
+    .lime { color: var(--p-lime); font-weight: 700; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; background: var(--p-lime); color: #1d2a05; font-weight: 700; font-size: 13px; border-radius: 10px; padding: 6px 10px; }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile { background: #fff; border-radius: 14px; padding: 12px 10px; font-size: 12px; font-weight: 700; line-height: 15px; min-height: 64px; }
+    .pill { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 6px; padding: 2px 7px; }
+    .pill.green { background: var(--p-green-bg); color: var(--p-green); }
+    .pill.amber { background: var(--p-amber-bg); color: var(--p-amber); }
+    .pill.red { background: var(--p-red-bg); color: var(--p-red); }
+    .pill.violet { background: #ecebfd; color: var(--p-violet); }
+    .muted { color: var(--p-text2); font-size: 12px; }
+    .merchant { display: flex; gap: 12px; align-items: center; }
+    .avatar { width: 40px; height: 40px; border-radius: 12px; background: #ecebfd; color: var(--p-violet); display: grid; place-items: center; font-weight: 800; }
+    .big-amt { font-size: 36px; line-height: 44px; font-weight: 800; text-align: center; margin: 6px 0 0; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+    .cb { border: 1.5px solid var(--p-violet); border-radius: 14px; padding: 12px; display: grid; gap: 4px; background: #f6f5ff; }
+    .cb b { font-size: 15px; }
+    .cb .why { justify-self: start; background: none; border: 0; padding: 0; color: var(--p-violet); font-weight: 700; font-size: 13px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    .rows { display: grid; gap: 0; }
+    .rowx { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--p-line); font-size: 13px; align-items: baseline; }
+    .rowx:last-child { border-bottom: 0; }
+    .rowx b { font-variant-numeric: tabular-nums; font-size: 15px; }
+    .rowx .muted { grid-column: 1 / -1; }
+    .cta { width: 100%; border: 0; border-radius: 14px; background: var(--p-violet); color: #fff; font-weight: 700; font-size: 15px; padding: 13px 16px; cursor: pointer; }
+    .cta.ghost { background: #fff; color: var(--p-violet); border: 1.5px solid var(--p-violet); }
+    .cta:disabled { background: #e4e4ea; color: #6b6b72; cursor: not-allowed; border: 0; }
+    .txtbtn { background: none; border: 0; color: var(--p-violet); font-weight: 700; font-size: 13px; padding: 8px; cursor: pointer; }
+    .pulse { animation: pulse 1.8s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(81, 69, 234, 0); } 50% { box-shadow: 0 0 0 5px rgba(81, 69, 234, .3); } }
+    @media (prefers-reduced-motion: reduce) { .pulse { animation: none; outline: 2px solid var(--p-violet); } .switch .knob { transition: none; } }
+    .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .32); display: flex; align-items: flex-end; }
+    .sheet { width: 100%; background: #fff; border-radius: 18px 18px 0 0; padding: 8px 16px 16px; display: grid; gap: 8px; }
+    .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: #d9d9df; margin: 0 auto 4px; }
+    .sheet h3 { margin: 0; font-size: 16px; }
+    .done-mark { width: 48px; height: 48px; border-radius: 50%; background: var(--p-green); color: #fff; display: grid; place-items: center; margin: 4px auto; }
+    .center { text-align: center; }
+    .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cmp div { background: var(--p-bg); border-radius: 12px; padding: 10px; }
+    .cmp b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+    .wallet-total { background: var(--p-violet); color: #fff; border-radius: 20px; padding: 16px; display: grid; gap: 2px; }
+    .wallet-total b { font-size: 30px; line-height: 36px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .wallet-total .grey { background: rgba(255, 255, 255, .25); border-radius: 10px; padding: 10px; text-align: center; font-weight: 700; margin-top: 8px; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+    /* Team view */
+    .team { padding-bottom: 56px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+    .team > * { min-width: 0; }
+    .team .side-col { position: sticky; top: 16px; }
+    .main-col { display: grid; gap: 24px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-con); overflow: hidden; }
+    .panel-h { display: flex; align-items: baseline; gap: 12px; padding: 12px 20px; flex-wrap: wrap; background: #1b2530; color: #fff; }
+    [data-theme="dark"] .panel-h { background: #2a2c31; }
+    .panel-h h2 { font-size: 15px; line-height: 22px; font-weight: 600; margin: 0; }
+    .panel-h .meta { color: rgba(255, 255, 255, .7); font-size: 12px; }
+    .panel-b { padding: 16px 20px 20px; }
+    .rulebar { display: grid; gap: 18px; }
+    .rulebar fieldset { border: 0; margin: 0; padding: 0; }
+    .rulebar legend { font-size: 12px; color: var(--text-2); margin-bottom: 6px; padding: 0; font-weight: 700; }
+    .metrics { display: grid; margin-top: 16px; border-top: 1px solid var(--line); }
+    .metric { padding: 12px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: baseline; }
+    .metric:last-child { border-bottom: 0; }
+    .metric b { font-size: 24px; line-height: 32px; white-space: nowrap; font-weight: 400; font-variant-numeric: tabular-nums; }
+    .metric b.up { color: var(--pos); } .metric b.down { color: var(--neg); }
+    .metric span { font-size: 12px; color: var(--text-2); }
+    .src-note { font-size: 12px; color: var(--text-2); margin: 0 0 12px; }
+    .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+    .bars { display: grid; gap: 14px; }
+    .bar-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 12px; align-items: center; font-size: 13px; }
+    .bar { height: 12px; background: var(--track); border-radius: 6px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 6px; }
+    .bar .t { background: var(--today); } .bar .g { background: var(--gain); }
+    .bar-lab { grid-column: 2; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .key { display: flex; gap: 16px; font-size: 12px; color: var(--text-2); margin-bottom: 12px; flex-wrap: wrap; }
+    .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { height: 40px; padding: 0 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-2); font-weight: 700; font-size: 12px; color: var(--text-2); }
+    th.n, td.n { text-align: right; }
+    .tablewrap { overflow-x: auto; }
+    .verify ul { margin: 0; padding-left: 18px; }
+    .verify li { margin-bottom: 6px; }
+    .verify a { color: var(--accent); text-underline-offset: 2px; }
+    .verify p { margin: 0 0 10px; color: var(--text-2); font-size: 13px; }
+
+    dialog { border: 1px solid var(--line); border-radius: var(--r-con); background: var(--surface); color: var(--text); max-width: 520px; width: calc(100vw - 32px); padding: 24px; box-shadow: 0 2px 2px rgba(0, 0, 0, .1), 0 8px 24px rgba(0, 0, 0, .1); }
+    dialog::backdrop { background: rgba(1, 18, 40, .4); }
+    dialog dt { font-size: 12px; color: var(--text-2); margin-top: 12px; font-weight: 700; }
+    dialog dd { margin: 2px 0 0; }
+
+    @media (max-width: 1180px) { .two { grid-template-columns: minmax(0, 1fr); } .stage .wrap { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 960px) {
+      .cust { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .cust .phone { margin: 0 auto; }
+      .team { grid-template-columns: minmax(0, 1fr); }
+      .team .side-col { position: static; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 16px; }
+      .stage .wrap { padding-top: 32px; padding-bottom: 32px; gap: 24px; }
+      .headline { font-size: 29px; line-height: 36px; }
+      .stat b { font-size: 29px; line-height: 36px; }
+      .story { padding: 16px; }
+      .phone { width: 100%; max-width: 360px; height: 680px; }
+      .topbar .actions { margin-left: 0; }
+      .topbar .sub { display: none; }
+      .flow-note { margin-left: 0; }
+      .flow-row { grid-template-columns: 1fr; gap: 8px; }
+      .flow li { min-width: 72px; }
+      .facts { grid-template-columns: 110px 1fr; }
+      .metric { grid-template-columns: 1fr; gap: 2px; }
+    }
   </style>
   <script>
-    // Live site only (*.vercel.app): the data comes from /api/data and usage goes to PostHog. Locally and in
-    // ./check.sh the same numbers come from data.json and nothing is tracked.
+    // Live site only (*.vercel.app): usage goes to PostHog. Locally and in ./check.sh nothing is tracked.
     const live = location.hostname.endsWith(".vercel.app");
-    // loadData() → {fetched_at, views: {name: rows}}. Data projects show fetched_at as "Data last updated".
-    window.loadData = () => (live ? fetch("/api/data").then((r) => (r.ok ? r.json() : Promise.reject())) : Promise.reject())
-      .catch(() => fetch("data.json").then((r) => r.json()));
-    // track("step_done", {step: "..."}): events are screen_viewed, step_done and feature_used.
     window.track = () => {};
     if (live && "phc_tyJh4sL4Merm9C9ewi76XCGo4HarQcCXthbJfKyQY4tc".startsWith("phc_")) {
       const s = document.createElement("script");
@@ -40,44 +257,464 @@
       };
       document.head.append(s);
     }
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
   </script>
 </head>
 <body>
-  <header>
-    <h1>Show the cashback before the scan: expected reward, redemption route and expiry on one screen</h1>
-    <button class="btn" id="about">About</button>
-    <button class="btn btn-blue" id="g-start">Guide me</button>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="mark" aria-hidden="true"><svg class="ico" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg></span>
+      <h1>Cashback shown before the scan</h1>
+      <span class="sub">Product prototype for super.money, synthetic data</span>
+      <div class="actions">
+        <button class="btn btn-accent" id="g-start">Guide me</button>
+        <button class="btn" id="about">About</button>
+        <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="false" aria-label="Dark theme"><span class="knob"></span></button></span>
+      </div>
+    </div>
   </header>
-  <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
-    </section>
-  </main>
+
+  <section class="stage" aria-label="The finding">
+    <div class="wrap">
+      <div>
+        <p class="kicker">Merchant UPI cashback</p>
+        <h2 class="headline">Customers learn what their cashback is only after they pay</h2>
+        <p class="stat"><b id="stat-num">76.3%</b><span>of merchant payments got less than half the cashback the customer was told to expect<small id="stat-src">4.1% with the expected amount shown first. Synthetic sample of 64,327 payments.</small></span></p>
+      </div>
+      <section class="story" aria-label="The problem and the fix">
+        <div class="flow-row">
+          <span class="flow-label">Today</span>
+          <ol class="flow">
+            <li><span>Sees "up to 5% cashback"</span></li><li><span>Scans and enters PIN</span></li><li class="bad"><span>Gets ₹0.10 to ₹1</span></li><li class="bad"><span>Finds it is vouchers only, and it expires</span></li><li class="bad"><span>Leaves a 1-star review</span></li>
+          </ol>
+        </div>
+        <div class="flow-row">
+          <span class="flow-label fix">Fix</span>
+          <ol class="flow">
+            <li><span>Scans</span></li><li class="new"><span>Confirm screen: about ₹X, voucher or bank, expiry</span></li><li><span>Receipt: expected and received</span></li><li class="good"><span>No surprise, pays again</span></li>
+          </ol>
+        </div>
+        <p class="flow-note">First version: one line on the confirm screen, the same numbers on the receipt and in the wallet.</p>
+      </section>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="switchbar">
+      <div class="viewswitch">
+        <span class="side side-c on" data-view="cust">Customer view</span>
+        <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the super.money team view"><span class="knob"></span></button>
+        <span class="side side-t" data-view="team">super.money team view</span>
+      </div>
+      <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">Pay a shop inside the phone.</span></p>
+    </div>
+
+    <main>
+      <section class="cust" id="cust" aria-label="Customer view">
+        <div class="scenario">
+          <span class="side-tag" style="justify-self:start">Customer side</span>
+          <div class="field">
+            <span class="lbl" id="mode-lbl">App version</span>
+            <div class="seg" role="radiogroup" aria-labelledby="mode-lbl">
+              <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today's app</label>
+              <input type="radio" name="mode" id="m-new" value="new" checked><label for="m-new">With the fix</label>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl" for="pick">Sample customer (from the synthetic data)</label>
+            <select id="pick" disabled><option>Loading…</option></select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="amount">Payment amount, ₹</label>
+            <input class="amt" id="amount" type="number" inputmode="decimal" min="10" max="5000" step="1" value="380">
+          </div>
+          <dl class="facts" id="facts"></dl>
+          <div class="howto" id="howto" aria-live="polite"><b>How to try it</b><span id="howto-text">Loading the sample customers…</span></div>
+        </div>
+        <div class="phone" aria-label="Phone screen mock">
+          <div class="ph-status" aria-hidden="true"><span>10:24</span><span>4G 71%</span></div>
+          <div class="ph-bar"><span class="wordmark">super.money</span><span class="ph-title" id="ph-title"></span><button class="linkbtn" id="restart">Start over</button></div>
+          <div class="screen" id="screen"></div>
+          <div class="ph-nav" aria-hidden="true"><span id="nav-upi" class="on">UPI</span><span>Card</span><span>Loans</span><span id="nav-rw">Rewards</span><span>History</span></div>
+          <div id="sheet"></div>
+        </div>
+      </section>
+
+      <section class="team" id="team" aria-label="super.money team view" hidden>
+        <div class="side-col panel">
+          <div class="panel-h"><h2>Filters</h2><span class="meta">Internal</span></div>
+          <div class="panel-b">
+            <div class="rulebar">
+              <fieldset>
+                <legend>Customer group</legend>
+                <div class="seg">
+                  <input type="radio" name="grp" id="g-all" value="" checked><label for="g-all">All</label>
+                  <input type="radio" name="grp" id="g-voucher" value="voucher_only"><label for="g-voucher">Vouchers only</label>
+                  <input type="radio" name="grp" id="g-bank" value="bank_select"><label for="g-bank">Bank, select</label>
+                  <input type="radio" name="grp" id="g-card" value="supercard"><label for="g-card">superCard</label>
+                </div>
+              </fieldset>
+              <div>
+                <label class="lbl" for="band">Payment amount</label>
+                <select id="band"><option value="">All amounts</option></select>
+              </div>
+            </div>
+            <div class="metrics" id="metrics"></div>
+          </div>
+        </div>
+
+        <div class="main-col">
+          <div class="two">
+            <div class="panel">
+              <div class="panel-h"><h2>Payments short of what was told</h2><span class="meta">By reward rule</span></div>
+              <div class="panel-b">
+                <p class="src-note" id="src-note">Synthetic sample, not super.money data.</p>
+                <div class="key"><span><i style="background:var(--today)"></i>Today ("up to 5%")</span><span><i style="background:var(--gain)"></i>With the expected amount shown</span></div>
+                <div class="bars" id="bars"></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-h"><h2>Cashback expiring unused</h2><span class="meta">₹ per 1,000 customers, Jan to 25 Dec 2026</span></div>
+              <div class="panel-b">
+                <p class="src-note">With the fix: wallet split by route, and a reminder 30 days before expiry. I assume 40% of reminded customers redeem each week.</p>
+                <div class="bars" id="expbars"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-h"><h2>What it does to repeat payments and cost</h2><span class="meta">All 1,000 customers, simulated twice with the same seed</span></div>
+            <div class="panel-b">
+              <p class="src-note" id="world-note"></p>
+              <div class="tablewrap"><table id="worlds" aria-label="Today against with the fix">
+                <thead><tr><th>Measure</th><th class="n">Today</th><th class="n">With the fix</th><th class="n">Change</th></tr></thead>
+                <tbody></tbody>
+              </table></div>
+            </div>
+          </div>
+
+          <div class="panel verify" id="verify">
+            <div class="panel-h"><h2>Check the numbers</h2><span class="meta">SQL and CSV on GitHub</span></div>
+            <div class="panel-b">
+              <p>super.money's payment and reward data is not public, so the payments are simulated from the public rules. These queries count them.</p>
+              <ul>
+                <li><a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/sql/queries.sql#L7-L17" target="_blank" rel="noopener">Shortfall by reward rule SQL</a> (the headline and the bars)</li>
+                <li><a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/sql/queries.sql#L19-L33" target="_blank" rel="noopener">Shortfall by amount SQL</a> (the amount filter)</li>
+                <li><a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/sql/queries.sql#L35-L51" target="_blank" rel="noopener">Expiry per 1,000 customers SQL</a></li>
+                <li><a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/sql/queries.sql#L53-L73" target="_blank" rel="noopener">Wallet split on 25 Dec SQL</a> (the wallet screen)</li>
+                <li><a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/sql/queries.sql#L75-L96" target="_blank" rel="noopener">Repeat payments after an early surprise SQL</a></li>
+                <li><a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/sql/queries.sql#L98-L114" target="_blank" rel="noopener">Cashback per retained payer SQL</a></li>
+                <li><a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/data/payments.csv" target="_blank" rel="noopener">payments.csv</a>, <a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/data/credits.csv" target="_blank" rel="noopener">credits.csv</a> and <a href="https://github.com/Aditya2705gupta/super-money-show-the-cashback-before-the-scan-expect/blob/main/data/users.csv" target="_blank" rel="noopener">users.csv</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Show the cashback before the scan: expected reward, redemption route and expiry on one screen</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:16px">Cashback shown before the scan</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
+
   <script>
-    // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
-    const intro = document.getElementById("intro");
+    const $ = (id) => document.getElementById(id);
+    const rs = (v) => "₹" + (+v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const rs0 = (v) => "₹" + Math.round(v).toLocaleString("en-IN");
+    const fmt = (v, d = 0) => (+v).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const pct = (v, d = 1) => `${fmt(v, d)}%`;
+    const r2 = (v) => Math.round(v * 100) / 100;
+    const day = (iso) => new Date(iso + "T00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    const CHECK = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+    const intro = $("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      $("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
-    document.getElementById("about").onclick = () => intro.showModal();
+    $("about").onclick = () => intro.showModal();
 
+    let D, P, mode = "new", step = "home", pay = null;
+    const MERCHANT = "Corner Chai Stall";
+    const ROUTE = { bank: "Bank account", voucher: "Gift vouchers only" };
+
+    // Same rule as reward() in generate_dataset.py, with a fixed seed from the amount so a visitor sees a stable result.
+    function seeded(seed) { let s = (seed >>> 0) || 1; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
+    function rewardFor(p, amount) {
+      const R = D.rules, r = seeded(Math.round(amount * 100) * 31 + p.user_id);
+      const told = r2(amount * (p.segment === "supercard" ? R.supercard_rate : R.headline_rate));
+      if (p.segment === "supercard") { const v = r2(amount * R.supercard_rate); return { state: "supercard", got: v, low: v, high: v, told }; }
+      if (p.month_cashback >= R.monthly_cap) return { state: "capped", got: 0, low: 0, high: 0, told };
+      if (p.payments_so_far + 1 <= R.starter_payments)
+        return { state: "starter", got: r2(R.starter_low + r() * (R.starter_high - R.starter_low)), low: R.starter_low, high: R.starter_high, told };
+      const u = r(); let got;
+      if (u < R.p_zero) got = 0;
+      else if (u < R.p_zero + R.p_boost) got = r2(Math.min(amount * (0.01 + r() * (R.headline_rate - 0.01)), R.boost_cap));
+      else if (r() < 0.5) got = R.standard_low;
+      else got = r2(R.standard_low + r() * (R.standard_high - R.standard_low));
+      return { state: "standard", got: Math.min(got, r2(R.monthly_cap - p.month_cashback)), low: R.standard_low, high: R.standard_high, told };
+    }
+    const amount = () => Math.min(5000, Math.max(10, Math.round(+$("amount").value || 0)));
+    const rangeText = (x) => (x.low === x.high ? rs(x.low) : `${rs(x.low)} to ${rs(x.high)}`);
+    function tip(t) { $("howto-text").textContent = t; }
+
+    function basisLines(x) {
+      const R = D.rules;
+      if (x.state === "supercard") return `Flat ${R.supercard_rate * 100}% on UPI with your superCard.`;
+      if (x.state === "capped") return `You have had ${rs(P.month_cashback)} this month. The monthly limit is ${rs(R.monthly_cap)}.`;
+      if (x.state === "starter") return `Your first ${R.starter_payments} payments earn ${rs(R.starter_low)} to ${rs(R.starter_high)}. This is payment ${P.payments_so_far + 1}.`;
+      return `After your first ${R.starter_payments} payments, most earn ${rs(R.standard_low)} to ${rs(R.standard_high)}. About 1 in 10 earns more, up to ${rs(R.boost_cap)}.`;
+    }
+
+    function render() {
+      const s = $("screen"), sh = $("sheet");
+      s.innerHTML = ""; sh.innerHTML = ""; s.scrollTop = 0;
+      if (!P) return;
+      const a = amount(), x = rewardFor(P, a), fix = mode === "new";
+      $("nav-upi").classList.toggle("on", step !== "wallet"); $("nav-rw").classList.toggle("on", step === "wallet");
+
+      if (step === "home") {
+        $("ph-title").textContent = "";
+        const v = el("div", "vcard");
+        const scan = el("button", "scanbtn pulse"); scan.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg><span>Tap to scan</span>';
+        scan.onclick = () => { step = "pay"; track("step_done", { step: "scanned", mode }); render(); };
+        v.append(scan, el("div", "lime", "Get up to 5% cashback!"));
+        const t = el("div", "tiles");
+        ["To mobile number", "To self & bank a/c", "Recharges & bills"].forEach((n) => t.append(el("div", "tile", n)));
+        s.append(v, t);
+        const c = el("div", "card"); c.append(el("b", "", "Shops near you"), el("div", "muted", `${MERCHANT}, Kirana store, Medical store`)); s.append(c);
+        const w = el("div", "card"), rows = el("div", "rows");
+        [["Cashback balance", rs(P.wallet.balance)], ["Payments made", fmt(P.payments_so_far)]].forEach(([k, v]) => { const r = el("div", "rowx"); r.append(el("span", "", k), el("b", "", v)); rows.append(r); });
+        w.append(rows); s.append(w);
+        tip(fix ? `You are the customer at ${MERCHANT}. Tap "Tap to scan" in the phone.` : `Today's app. Tap "Tap to scan" in the phone and see what it tells you before you pay.`);
+        return;
+      }
+
+      if (step === "pay" || step === "basis") {
+        $("ph-title").textContent = "Pay";
+        const m = el("div", "card"), row = el("div", "merchant");
+        const info = el("div"); info.append(el("b", "", MERCHANT), el("div", "muted", "Merchant UPI, verified"));
+        row.append(el("div", "avatar", "C"), info); m.append(row, el("p", "big-amt", rs0(a)));
+        s.append(m);
+        if (fix) {
+          const cb = el("div", "cb");
+          const line = x.state === "capped" ? "No cashback on this payment: you reached this month's limit" : `You will get about ${rangeText(x)} cashback on this payment`;
+          cb.append(el("b", "", line));
+          cb.append(el("span", "muted", `${P.route === "bank" ? "Redeemable to your bank account" : "Redeemable as gift vouchers, not to bank"}. Expires ${D.rules.expiry_days === 182 ? "6 months" : D.rules.expiry_days + " days"} after it lands.`));
+          const why = el("button", "why" + (step === "pay" ? " pulse" : ""), "Why this amount"); why.onclick = () => { step = "basis"; track("feature_used", { feature: "basis_opened" }); render(); };
+          cb.append(why); s.append(cb);
+        } else {
+          const c = el("div", "card"); c.append(el("span", "chip", "Get up to 5% cashback")); s.append(c);
+        }
+        const btn = el("button", "cta" + ((!fix || step === "basis") ? "" : ""), `Pay ${rs0(a)}`);
+        if (!fix) btn.classList.add("pulse");
+        btn.onclick = () => { pay = x; step = "paid"; track("step_done", { step: "paid", mode, state: x.state }); if (fix) track("feature_used", { feature: "expected_cashback_seen" }); render(); };
+        s.append(btn);
+        if (step === "basis") {
+          const scrim = el("div", "scrim"), sheet = el("div", "sheet");
+          sheet.append(el("div", "grab"), el("h3", "", "How this cashback is worked out"));
+          const rows = el("div", "rows");
+          [["This payment", rangeText(x), basisLines(x)],
+           ["Goes to", ROUTE[P.route], P.route === "bank" ? "superCard holders and select customers can move cashback to the bank." : "Your account can redeem cashback as gift vouchers. Bank transfer is for superCard holders and select customers."],
+           ["Redeem from", rs(D.rules.min_redeem), `Your balance today: ${rs(P.wallet.balance)}`],
+           ["Expires", "6 months after it lands", P.wallet.next_expiry ? `${rs(P.wallet.expiring_30d)} of your balance expires in the next 30 days, the first on ${day(P.wallet.next_expiry)}` : "Nothing in your balance expires in the next 30 days"]]
+            .forEach(([k, v, m]) => { const r = el("div", "rowx"); r.append(el("span", "", k), el("b", "", v), el("span", "muted", m)); rows.append(r); });
+          const ok = el("button", "cta pulse", `Pay ${rs0(a)}`);
+          ok.onclick = btn.onclick;
+          const back = el("button", "txtbtn", "Close"); back.onclick = () => { step = "pay"; render(); };
+          sheet.append(rows, ok, back); scrim.append(sheet); sh.append(scrim);
+          tip(`The basis: which rule this payment falls under, where the money goes, the ${rs(D.rules.min_redeem)} minimum and the expiry. Tap "Pay ${rs0(a)}".`);
+        } else if (fix) tip(`Before the PIN, the customer sees about ${rangeText(x)}, not "up to 5%". Tap "Why this amount" in the phone. Change the amount on the left to see it recompute.`);
+        else tip(`"Up to 5%" reads as ${rs(x.told)} on ${rs0(a)}. Nothing else is shown before the PIN. Tap "Pay ${rs0(a)}".`);
+        return;
+      }
+
+      if (step === "paid") {
+        $("ph-title").textContent = "Payment successful";
+        const c = el("div", "card center"); const dm = el("div", "done-mark"); dm.innerHTML = CHECK;
+        c.append(dm, el("b", "", `Paid ${rs0(a)} to ${MERCHANT}`), el("div", "muted", "UPI reference 6241 0937 55"));
+        s.append(c);
+        const r = el("div", "card");
+        if (fix) {
+          const cmp = el("div", "cmp");
+          const e = el("div"); e.append(el("span", "muted", "Expected"), el("b", "", rangeText(pay)));
+          const g = el("div"); g.append(el("span", "muted", "Received"), el("b", "", rs(pay.got)));
+          cmp.append(e, g);
+          const short = pay.got < pay.low - 1e-9, above = pay.got > pay.high + 1e-9;
+          const tag = el("span", "pill " + (short ? "amber" : "green"), short ? "Less than shown" : above ? "More than shown" : "As shown");
+          const why = short ? "No cashback this time: the offer budget for this payment had run out. Your next payments still follow the same rule."
+            : above ? "This payment got one of the occasional boosts." : pay.state === "capped" ? "You reached this month's limit, as shown before you paid." : "Matches what you saw before paying.";
+          r.append(tag, cmp, el("p", "muted", why));
+          r.querySelector(".cmp").style.margin = "8px 0 0";
+        } else {
+          r.append(el("span", "pill violet", "Cashback won"), el("p", "big-amt", rs(pay.got)), el("p", "muted center", "Added to your super.money wallet"));
+        }
+        const w = el("button", "cta pulse", "View cashback wallet");
+        w.onclick = () => { step = "wallet"; track("step_done", { step: "wallet_opened", mode }); render(); };
+        s.append(r, w);
+        tip(fix ? `The receipt repeats expected against received, and says why if they differ. Tap "View cashback wallet".`
+          : `The customer expected about ${rs(pay.told)} and got ${rs(pay.got)}, after paying. Tap "View cashback wallet".`);
+        return;
+      }
+
+      // wallet
+      $("ph-title").textContent = "Rewards";
+      const bal = r2(P.wallet.balance + pay.got);
+      const t = el("div", "wallet-total");
+      if (fix) {
+        t.append(el("span", "", "Cashback balance"), el("b", "", rs(bal)));
+        s.append(t);
+        const c = el("div", "card"), rows = el("div", "rows");
+        const bank = P.route === "bank" ? bal : 0, vou = P.route === "voucher" ? bal : 0;
+        const add = (color, k, v, m) => { const r = el("div", "rowx"); const kk = el("span"); const d = el("i", "dot"); d.style.background = color; kk.append(d, k); r.append(kk, el("b", "", rs(v)), el("span", "muted", m)); rows.append(r); };
+        add("#157a3a", "Redeemable to bank", bank, P.route === "bank" ? "Move it to your bank account" : "For superCard holders and select customers");
+        add("#5145ea", "Voucher only", vou, P.route === "voucher" ? "Redeem as gift vouchers" : "None");
+        add("#b06b00", "Expiring within 30 days", P.wallet.expiring_30d, P.wallet.next_expiry ? `First on ${day(P.wallet.next_expiry)}` : "Nothing expires before " + day(new Date(new Date(D.data_cut).getTime() + 30 * 864e5).toISOString().slice(0, 10)));
+        c.append(rows); s.append(c);
+        const ok = bal >= D.rules.min_redeem;
+        const cta = el("button", "cta", ok ? (P.route === "bank" ? `Move ${rs(bal)} to bank` : `Redeem ${rs(bal)} as vouchers`) : `Redeem from ${rs(D.rules.min_redeem)}`);
+        cta.disabled = !ok; s.append(cta);
+        tip(`One balance, split by where it can go and what expires first, each with its date. Now switch to "Today's app" on the left to compare.`);
+      } else {
+        t.append(el("span", "", "Lifetime cashback"), el("b", "", rs(bal)));
+        const g = el("div", "grey", `Min ${rs(D.rules.min_redeem)} to redeem`); t.append(g); s.append(t);
+        const c = el("div", "card"); c.append(el("b", "", "Cashback history"), el("div", "muted", "Your cashback expires every 6 months")); s.append(c);
+        tip(`Today: one balance, no route, no date. The expiry and the voucher-only rule sit in an FAQ. Flip the switch above to the super.money team view.`);
+      }
+    }
+
+    function showPersona(i) {
+      P = D.personas[i]; step = "home"; pay = null;
+      const f = [["Customer", P.label], ["Payments so far", fmt(P.payments_so_far)], ["Cashback goes to", ROUTE[P.route]],
+        ["Balance on 25 Dec", rs(P.wallet.balance)], ["This month so far", rs(P.month_cashback)]];
+      $("facts").innerHTML = "";
+      f.forEach(([k, v]) => $("facts").append(el("dt", "", k), el("dd", "", v)));
+      render();
+    }
+    document.querySelectorAll("input[name=mode]").forEach((r) => (r.onchange = () => { mode = r.value; step = "home"; pay = null; track("step_done", { step: `mode_${mode}` }); render(); }));
+    $("restart").onclick = () => { step = "home"; pay = null; render(); };
+    $("pick").onchange = () => { showPersona(+$("pick").value); track("step_done", { step: "customer_changed" }); };
+    $("amount").oninput = () => { if (step === "paid" || step === "wallet") step = "pay"; render(); track("feature_used", { feature: "amount_changed" }); };
+
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Filter by customer group and amount." : "Pay a shop inside the phone.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---------- Team view: recomputes from the aggregates cashback.py wrote ----------
+    const STATE = { starter: "First 5 payments", standard: "After the first 5", capped: "Monthly limit hit", supercard: "superCard 3%" };
+    const grp = () => document.querySelector("input[name=grp]:checked").value;
+    function recompute() {
+      const g = grp(), b = $("band").value;
+      const rows = D.agg.filter((r) => (!g || r.segment === g) && (!b || r.band === b));
+      const sum = (k, rs_ = rows) => rs_.reduce((a, r) => a + r[k], 0);
+      const n = sum("payments"), st = n ? 100 * sum("short_today") / n : 0, sf = n ? 100 * sum("short_fix") / n : 0;
+      const m = [[fmt(n), "payments in this view", ""], [pct(st), "short of what was told today", "down"], [pct(sf), "short with the expected amount shown", "up"],
+        [n ? rs(sum("told") / n) : "₹0", `told per payment today, ${n ? rs(sum("received") / n) : "₹0"} received`, ""]];
+      $("metrics").innerHTML = "";
+      m.forEach(([v, k, c]) => { const d = el("div", "metric"); d.append(el("b", c, v), el("span", "", k)); $("metrics").append(d); });
+      $("bars").innerHTML = "";
+      Object.keys(STATE).forEach((s) => {
+        const rr = rows.filter((r) => r.state === s), pn = sum("payments", rr);
+        if (!pn) return;
+        const a = 100 * sum("short_today", rr) / pn, f = 100 * sum("short_fix", rr) / pn;
+        const row = el("div", "bar-row");
+        const bars = el("div"); bars.style.display = "grid"; bars.style.gap = "4px";
+        [["t", a], ["g", f]].forEach(([c, v]) => { const bar = el("div", "bar"); const i = el("i", c); i.style.width = `${Math.max(v, 0.6)}%`; bar.append(i); bars.append(bar); });
+        bars.setAttribute("role", "img"); bars.setAttribute("aria-label", `${STATE[s]}: ${pct(a)} short today, ${pct(f)} with the screen`);
+        row.append(el("span", "", STATE[s]), bars, el("span"), el("span", "bar-lab", `${fmt(pn)} payments: ${pct(a)} today, ${pct(f)} with the screen`));
+        $("bars").append(row);
+      });
+      if (!$("bars").children.length) $("bars").append(el("p", "src-note", "No payments match these filters. Pick another amount or group."));
+      // expiry per 1,000 customers in the chosen group
+      const segs = g ? [g] : Object.keys(D.expiry.today);
+      const per = (w) => { const u = segs.reduce((a, s) => a + D.expiry[w][s].users, 0); return 1000 * segs.reduce((a, s) => a + D.expiry[w][s].expired, 0) / u; };
+      const et = per("today"), ef = per("fix"), mx = Math.max(et, ef, 1);
+      $("expbars").innerHTML = "";
+      [["Today", et, "t"], ["With the fix", ef, "g"]].forEach(([k, v, c]) => {
+        const row = el("div", "bar-row"), bar = el("div", "bar"), i = el("i", c);
+        i.style.width = `${100 * v / mx}%`; bar.append(i); bar.setAttribute("role", "img"); bar.setAttribute("aria-label", `${k}: ${rs0(v)} per 1,000 customers`);
+        row.append(el("span", "", k), bar, el("span"), el("span", "bar-lab", `${rs0(v)} per 1,000 customers`));
+        $("expbars").append(row);
+      });
+      if (b) $("expbars").append(el("p", "src-note", "Expiry is per customer, so the amount filter does not apply here."));
+    }
+    function renderWorlds() {
+      const t = D.worlds.today, f = D.worlds.fix;
+      const rows = [["Payments per active customer a month (Feb to Nov)", t.payments_per_active_month, f.payments_per_active_month, 2, ""],
+        ["Customers paying in November", t.nov_payers, f.nov_payers, 0, ""],
+        ["Of them, also paid in October", t.nov_retained, f.nov_retained, 0, ""],
+        ["November cashback per retained payer", t.nov_cashback_per_retained, f.nov_cashback_per_retained, 2, "₹"],
+        ["Cashback paid, Jan to 25 Dec", t.cashback_paid, f.cashback_paid, 0, "₹"],
+        ["Expired unused per 1,000 customers", t.expired_per_1000, f.expired_per_1000, 0, "₹"]];
+      const body = $("worlds").tBodies[0]; body.innerHTML = "";
+      rows.forEach(([k, a, b, d, u]) => {
+        const tr = el("tr"), ch = a ? 100 * (b - a) / a : 0;
+        tr.append(el("td", "", k), el("td", "n", u + fmt(a, d)), el("td", "n", u + fmt(b, d)), el("td", "n", `${ch > 0 ? "+" : ""}${fmt(ch, 1)}%`));
+        body.append(tr);
+      });
+      const A = D.fix_assumptions;
+      $("world-note").textContent = `Assumptions, not measured: a payment short of what was told adds to the chance a customer stops using the app; ${fmt(A.tiny_reward_drop * 100)}% of payments are lost when the screen shows under ₹1 (the trade-off); ${fmt(A.reminder_redeem * 100)}% of reminded customers redeem each week. More customers staying means more cashback paid in total.`;
+    }
+
+    function fail() {
+      tip("Couldn't load the sample data. Reload the page to try again.");
+      $("pick").innerHTML = "<option>Couldn't load</option>";
+    }
+    fetch("cashback.json").then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => {
+      D = d;
+      $("pick").innerHTML = ""; $("pick").disabled = false;
+      D.personas.forEach((p, i) => $("pick").append(new Option(p.label, i)));
+      showPersona(0);
+      [...new Set(D.agg.map((r) => r.band))].forEach((b) => $("band").append(new Option(b, b)));
+      const S = D.summary;
+      $("stat-num").textContent = pct(S.short_today_pct);
+      $("stat-src").textContent = `${pct(S.short_fix_pct)} with the expected amount shown first. Synthetic sample of ${fmt(S.payments)} payments.`;
+      $("src-note").textContent = `Synthetic sample, not super.money data: ${fmt(S.payments)} merchant payments by ${fmt(S.users)} customers, 1 Jan to 25 Dec 2026. Short means under half of what the customer was told before paying. Reward rules follow public reviews and app screens; group shares and caps are my assumptions.`;
+      document.querySelectorAll(".rulebar input").forEach((i) => (i.onchange = () => { recompute(); track("step_done", { step: "filter_changed" }); }));
+      $("band").onchange = () => { recompute(); track("step_done", { step: "filter_changed" }); };
+      recompute(); renderWorlds();    }).catch(fail);
   </script>
   <script src="guide.js"></script>
   <script>
-    // Step-by-step guide ("Prototype page layout" item 8 in build_project.md): one step per tap of the main
-    // journey, then the view switch and "Check the numbers". See the top of guide.js for the step format.
     Guide.init({
-      reset: () => {},
-      steps: [],
+      reset: () => {
+        showView("cust"); $("m-new").checked = true; mode = "new";
+        $("amount").value = 380; $("pick").value = 0; showPersona(0);
+        $("g-all").checked = true; $("band").value = ""; recompute();
+      },
+      steps: [
+        { el: "#screen .scanbtn", text: "Tap \"Tap to scan\" in the phone", why: "You are paying ₹380 at a tea stall.", done: () => step !== "home" },
+        { el: "#screen .why", text: "Tap \"Why this amount\"", why: "Before the PIN, the screen shows about ₹0.10 to ₹1, the route and the expiry, not \"up to 5%\".", done: () => step === "basis" || step === "paid" || step === "wallet" },
+        { el: "#sheet .cta", text: "Tap \"Pay ₹380\"", why: "The basis: the rule, where the money goes, the ₹10 minimum and the expiry.", done: () => step === "paid" || step === "wallet" },
+        { el: "#screen .cta", text: "Tap \"View cashback wallet\"", why: "The receipt repeats expected against received, and says why if they differ.", done: () => step === "wallet" },
+        { el: "label[for=m-today]", text: "Now tap \"Today's app\" to compare", why: "The wallet split each balance by route and date. Now see today's flow.", done: () => mode === "today" },
+        { el: "#screen .scanbtn", text: "Tap \"Tap to scan\"", why: "The same payment in today's app.", done: () => mode === "today" && step !== "home" },
+        { el: "#screen .cta", text: "Tap the \"Pay ₹380\" button", why: "All it says is \"up to 5%\", which reads as ₹19 on ₹380.", done: () => mode === "today" && (step === "paid" || step === "wallet") },
+        { el: "#viewtoggle", text: "Flip this switch to the super.money team view", why: "How often this happens across the sample, and what the fix changes.", done: () => !$("team").hidden },
+        { el: "label[for=g-voucher]", text: "Tap \"Vouchers only\"", why: "Most customers redeem only as vouchers. Watch the numbers and bars change.", done: () => grp() !== "" },
+        { el: "#verify", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
     });
   </script>
 </body>
