@@ -3,7 +3,7 @@
 An independent project on **super.money**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by super.money.
 
-**Live prototype:** {{LIVE_URL}}  ·  **Deck:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://super-money-show-the-cashback-befor.vercel.app  ·  **Deck:** [report/report.pdf](report/report.pdf)
 
 > Synthetic data, generated to match public facts. Findings are illustrative, not the company's real numbers.
 
